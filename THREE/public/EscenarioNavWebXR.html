@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+
+<html lang="en"> 
+<head> 
+    <title>Práctica 01</title>
+</head>
+<body>
+    
+<canvas id="myCanvas" style="display: block;">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/PointerLockControls": "./js/PointerLockControls.js",
+            "three/interactive": "./js/three.interactive.js",
+            "three/VRButton": "./js/VRButton.js" 
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three';
+    import {VRButton} from 'three/VRButton'; 
+    import{RoundedBoxGeometry} from "../public/js/RoundedBoxGeometry.js";
+    import { InteractionManager } from 'three/interactive';//añade libreria itneractiva
+    import { TWEEN } from './js/tween.module.min.js'; // Libreria movimiento suave
+    import { PointerLockControls } from 'three/PointerLockControls'; //control de camara**<u>NOTA MUY IMPORTANTE.</u>** Al utilizar el control PointerLockControls se debe *comentar* todo lo relacionado al *OrbitControl*, no se pueden usar los dos.
+
+    //IMPORTADOS
+import ESC01 from "../public/objetos/manija.js";
+import ESC02 from "../public/objetos/nariz.js";
+import ESC03 from "../public/objetos/nino2.js";
+import ESC04 from "../public/objetos/duende.js";
+import ESC05 from "../public/objetos/nino3.js";
+import ESC06 from "../public/objetos/estrella.js";
+import ESC07 from "../public/objetos/santa.js";
+
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x100069);//////COLOR FONDO
+
+    renderer.xr.enabled = true;
+
+    renderer.xr.setReferenceSpaceType( 'local' ); ////////Para habilitar el VR
+
+    document.body.appendChild( renderer.domElement );
+    document.body.appendChild( VRButton.createButton( renderer ) );
+
+//🎥🎥 Agregar una cámara de perspectiva
+         // Configuración de cámara y escenario ######        
+        var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, .1, 1000);
+        camera.position.set(0, 0, 0);
+
+        // agregar el pointlock ########
+        var controls = new PointerLockControls( camera, renderer.domElement );
+        document.getElementById('activ').onclick=()=>{
+          controls.lock()
+        }
+        controls.addEventListener( 'lock', function () {
+          boton.style.display = 'none';
+        } );
+        controls.addEventListener( 'unlock', function () {
+          boton.style.display = '';
+        } );
+
+        // Añadir interactionManager #######
+        var interactionManager = new InteractionManager(
+          renderer,
+          camera,
+          renderer.domElement
+        );
+
+        var scene =new THREE.Scene(); 
+
+
+    //Settings de la cámara
+    camera.position.set(0, 10, 80);
+
+
+/*
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+*/
+
+
+
+    //Evento para redimensionar el canvas
+    //Sizes: Objeto donde se toman los tamños interiores 'inner' de la ventana.
+    const sizes = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+    };
+
+    //Tomando el 'canvas' mediante el id 'myCanvas' del HTML para cambiar sus dimensiones 
+    const canvas = document.getElementById('myCanvas');
+
+    //Evento que se ejecutará al redimensionar 'resive' nuestra ventana
+    window.addEventListener('resize', () =>{
+
+        //Actualizando los valores del objeto 'sizes' con las medidas internas de la ventana
+        sizes.width = window.innerWidth;
+        sizes.height = window.innerHeight; 
+
+        // Actualización de los valores en la cámara como la relación-aspecto y la
+        //matriz de proyección.
+        camera.aspect = sizes.width / sizes.height;
+        camera.updateProjectionMatrix();
+
+        // Aplicando al render el nuevo tamaño del 'viewport'
+        renderer.setSize(size.width, sizes.height);
+    })
+
+ var gridHelper = new THREE.GridHelper(200,200);
+    //scene.add (gridHelper);
+
+    var axesHelper = new THREE.AxesHelper(200);
+    //scene.add (axesHelper);
+
+    var polarHelper = new THREE.PolarGridHelper(10,16,10,64);
+    
+
+
+
+  // Añadiendo los OrbitControls
+  //  var controls = new OrbitControls(camera, renderer.domElement);
+  //  controls.enableDamping = true;
+  //  controls.dampingFactor = 0.05;
+
+    //ELEMENTOS DE LUZ
+
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    
+    //AMBIENTE
+    var light3 = new THREE.HemisphereLight(0xffffff,0x130E57,0.75);
+    light3.position.set(0,50,50);
+    scene.add(light3);
+    
+    var light = new THREE.DirectionalLight(0xffffff, 0.25);
+    light.position.set(0, 30, 40);
+    light.target.position.set(0, 0, 0);
+    light.castShadow = true;
+    light.shadow.mapSize.width = 512 * 3;
+    light.shadow.mapSize.height = 512 * 3;
+    light.shadow.camera.top = 25;
+    light.shadow.camera.right = 50;
+    light.shadow.camera.left = -50;
+    light.shadow.camera.bottom = -25;
+    scene.add(light);
+
+    //PUNTOS DE LUZ
+
+    ////////// LUCES ARBOL //////////
+
+
+
+var p1o1r = new THREE.PointLight(0xFA0000,2,20,3);
+p1o1r.position.set(50,13,64);
+scene.add(p1o1r);
+var helper01 = new THREE.PointLightHelper(p1o1r);
+//scene.add(helper01);
+
+var p1o2b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p1o2b.position.set(56,15,62);
+scene.add(p1o2b);
+var helper01 = new THREE.PointLightHelper(p1o2b);
+//scene.add(helper01);
+
+var p1o3y = new THREE.PointLight(0xFAC83E,1,20,3);
+p1o3y.position.set(62.5,13.5,58);
+scene.add(p1o3y);
+var helper01 = new THREE.PointLightHelper(p1o3y);
+//scene.add(helper01);
+
+var p1o4r = new THREE.PointLight(0xFA0000,2,20,3);
+p1o4r.position.set(65,13,50);
+scene.add(p1o4r);
+var helper01 = new THREE.PointLightHelper(p1o4r);
+//scene.add(helper01);
+
+var p1o5b = new THREE.PointLight(0x3AD8F0,0.75,20,3);
+p1o5b.position.set(62,15,42.5);
+scene.add(p1o5b);
+var helper01 = new THREE.PointLightHelper(p1o5b);
+//scene.add(helper01);
+
+var p1o6y = new THREE.PointLight(0xFAC83E,1,20,3);
+p1o6y.position.set(55,14,36);
+scene.add(p1o6y);
+var helper01 = new THREE.PointLightHelper(p1o6y);
+//scene.add(helper01);
+
+var p1o7r = new THREE.PointLight(0xFA0000,2,20,3);
+p1o7r.position.set(47,13,34);
+scene.add(p1o7r);
+var helper01 = new THREE.PointLightHelper(p1o7r);
+//scene.add(helper01);
+
+var p1o8y = new THREE.PointLight(0xFAC83E,1,20,3);
+p1o8y.position.set(38,15,40);
+scene.add(p1o8y);
+var helper01 = new THREE.PointLightHelper(p1o8y);
+//scene.add(helper01);
+
+var p1o9b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p1o9b.position.set(35,14,48);
+scene.add(p1o9b);
+var helper01 = new THREE.PointLightHelper(p1o9b);
+//scene.add(helper01);
+
+var p1o10r = new THREE.PointLight(0xFA0000,2,20,3);
+p1o10r.position.set(37,13,57);
+scene.add(p1o10r);
+var helper01 = new THREE.PointLightHelper(p1o10r);
+//scene.add(helper01);
+
+var p1o11b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p1o11b.position.set(43,15,62);
+scene.add(p1o11b);
+var helper01 = new THREE.PointLightHelper(p1o11b);
+//scene.add(helper01);
+
+var p2o1b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p2o1b.position.set(50,23,64);
+scene.add(p2o1b);
+var helper01 = new THREE.PointLightHelper(p2o1b);
+//scene.add(helper01);
+
+var p2o2r = new THREE.PointLight(0xFA0000,2,20,3);
+p2o2r.position.set(57,23,60);
+scene.add(p2o2r);
+var helper01 = new THREE.PointLightHelper(p2o2r);
+//scene.add(helper01);
+
+var p2o3b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p2o3b.position.set(61,23,55);
+scene.add(p2o3b);
+var helper01 = new THREE.PointLightHelper(p2o3b);
+//scene.add(helper01);
+
+var p2o4y = new THREE.PointLight(0xFAC83E,1,20,3);
+p2o4y.position.set(63,23,49);
+scene.add(p2o4y);
+var helper01 = new THREE.PointLightHelper(p2o4y);
+//scene.add(helper01);
+
+var p2o5r = new THREE.PointLight(0xFA0000,2,20,3);
+p2o5r.position.set(58,24,41);
+scene.add(p2o5r);
+var helper01 = new THREE.PointLightHelper(p2o5r);
+//scene.add(helper01);
+
+var p2o6b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p2o6b.position.set(55,22,39);
+scene.add(p2o6b);
+var helper01 = new THREE.PointLightHelper(p2o6b);
+//scene.add(helper01);
+
+var p2o7y = new THREE.PointLight(0xFAC83E,1,20,3);
+p2o7y.position.set(47,23,37);
+scene.add(p2o7y);
+var helper01 = new THREE.PointLightHelper(p2o7y);
+//scene.add(helper01);
+
+var p2o8r = new THREE.PointLight(0xFA0000,2,20,3);
+p2o8r.position.set(40,24,43);
+scene.add(p2o8r);
+var helper01 = new THREE.PointLightHelper(p2o8r);
+//scene.add(helper01);
+
+var p2o9b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p2o9b.position.set(39,24,48);
+scene.add(p2o9b);
+var helper01 = new THREE.PointLightHelper(p2o9b);
+//scene.add(helper01);
+
+var p2o10y = new THREE.PointLight(0xFAC83E,1,20,3);
+p2o10y.position.set(38,23,55);
+scene.add(p2o10y);
+var helper01 = new THREE.PointLightHelper(p2o10y);
+//scene.add(helper01);
+
+var p2o11r = new THREE.PointLight(0xFA0000,2,20,3);
+p2o11r.position.set(44,24,60);
+scene.add(p2o11r);
+var helper01 = new THREE.PointLightHelper(p2o11r);
+//scene.add(helper01);
+
+var p3o1r = new THREE.PointLight(0xFA0000,2,20,3);
+p3o1r.position.set(50,31,60);
+scene.add(p3o1r);
+var helper01 = new THREE.PointLightHelper(p3o1r);
+//scene.add(helper01);
+
+var p3o2b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p3o2b.position.set(56,33,56);
+scene.add(p3o2b);
+var helper01 = new THREE.PointLightHelper(p3o2b);
+//scene.add(helper01);
+
+var p3o3y = new THREE.PointLight(0xFAC83E,1,20,3);
+p3o3y.position.set(60,33,48);
+scene.add(p3o3y);
+var helper01 = new THREE.PointLightHelper(p3o3y);
+//scene.add(helper01);
+
+var p3o4r = new THREE.PointLight(0xFA0000,2,20,3);
+p3o4r.position.set(56,35,45);
+scene.add(p3o4r);
+var helper01 = new THREE.PointLightHelper(p3o4r);
+//scene.add(helper01);
+
+var p3o5b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p3o5b.position.set(50,34,42);
+scene.add(p3o5b);
+var helper01 = new THREE.PointLightHelper(p3o5b);
+//scene.add(helper01);
+
+var p3o6y = new THREE.PointLight(0xFAC83E,1,20,3);
+p3o6y.position.set(43,34,45);
+scene.add(p3o6y);
+var helper01 = new THREE.PointLightHelper(p3o6y);
+//scene.add(helper01);
+
+
+var p3o7r = new THREE.PointLight(0xFA0000,2,20,3);
+p3o7r.position.set(41,34,50);
+scene.add(p3o7r);
+var helper01 = new THREE.PointLightHelper(p3o7r);
+//scene.add(helper01);
+
+var p3o8b = new THREE.PointLight(0x3AD8F0,0.5,20,3);
+p3o8b.position.set(45,34,57);
+scene.add(p3o8b);
+var helper01 = new THREE.PointLightHelper(p3o8b);
+//scene.add(helper01);
+
+
+
+
+
+
+    /////////////////////////////////
+
+
+
+// Espacio para colocar los objetos
+
+////////////////////EXTERIOR///////////////////
+//BASE
+var geometry201 = new THREE.BoxGeometry (200,0.5,175);
+var material201 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+});
+var mesh201 = new THREE.Mesh(geometry201,material201);
+scene.add(mesh201);
+mesh201.position.set(0,-0.75,12);
+
+//CIRCULO
+var geometry02 = new THREE.CircleGeometry(50,16);
+var material02 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+})
+var mesh02 =new THREE.Mesh(geometry02,material02);
+scene.add(mesh02);
+mesh02.position.set(0,-0.1,0);
+mesh02.rotation.x += 1.57;
+
+//CAMINO
+var geometry03 = new THREE.BoxGeometry (20,0.5,60);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(5,-0.7,70);
+mesh03.rotation.y += 0.1;
+
+//CAMINO
+var geometry04 = new THREE.BoxGeometry (20,0.5,60);
+var material04 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh04 = new THREE.Mesh(geometry04,material04);
+scene.add(mesh04);
+mesh04.position.set(-5,-0.7,70);
+mesh04.rotation.y -= 0.1;
+
+
+
+
+////////////////////////////////////////////
+
+
+////////////////// CASA //////////////////
+//BASE CASA
+var geometry03 = new THREE.BoxGeometry(51,4,51,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xF2EEC9, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,1,0)
+
+//ESCALON
+var geometry03 = new THREE.BoxGeometry(10,2,2.5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xF2EEC9, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,0.75,26.75)
+
+
+
+
+//PARED ATRAS EXTERIOR
+var geometry03 = new THREE.BoxGeometry(50,28,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,15,-22)
+
+//PARED ATRAS INTERIOR
+var geometry03 = new THREE.BoxGeometry(45,28,1,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,15,-19)
+
+//PARED LATERAL L INTERIOR
+var geometry03 = new THREE.BoxGeometry(1,28,38,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-22,15,0)
+
+//PARED LATERAL L EXTERIOR
+var geometry03 = new THREE.BoxGeometry(1,28,40,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-24.5,15,0)
+
+
+
+
+
+//PARED LATERAL L EXTERIOR ALTA C
+var geometry03 = new THREE.BoxGeometry(2.5,20,33,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-23.8,35,0)
+
+//PARED LATERAL L EXTERIOR ALTA R
+var geometry03 = new THREE.BoxGeometry(2.5,10,25,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-23.8,35,14)
+mesh03.rotation.x = 0.785;
+
+//PARED LATERAL L EXTERIOR ALTA L
+var geometry03 = new THREE.BoxGeometry(2.5,10,25,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-23.8,35,-14)
+mesh03.rotation.x -= 0.785;
+
+
+
+
+
+//PARED LATERAL L EXTERIOR ALTA C
+var geometry03 = new THREE.BoxGeometry(2.5,20,33,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(23.8,35,0)
+
+//PARED LATERAL L EXTERIOR ALTA L
+var geometry03 = new THREE.BoxGeometry(2.5,10,25,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(23.8,35,14)
+mesh03.rotation.x = 0.785;
+
+//PARED LATERAL L EXTERIOR ALTA R
+var geometry03 = new THREE.BoxGeometry(2.5,10,25,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(23.8,35,-14)
+mesh03.rotation.x -= 0.785;
+
+
+
+
+//PARED LATERAL R INTERIOR
+var geometry03 = new THREE.BoxGeometry(1,28,38,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(22,15,0)
+
+//PARED LATERAL R EXTERIOR
+var geometry03 = new THREE.BoxGeometry(1,28,40,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(24.5,15,0)
+
+
+
+//TV
+var geometry03 = new THREE.BoxGeometry(20,14,1,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x4F4F4F, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,16,-18)
+
+//PANTALLA
+var geometry01 = new THREE.PlaneGeometry (16,10,8,8);
+var texture1= new THREE.TextureLoader().load("./assets/regalo.png");
+var material01 = new THREE.MeshBasicMaterial({map:texture1})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(0,16,-17.4)
+mesh01.rotation.set(0,0,0)
+
+//FOCO TV
+var geometry04 = new THREE.CircleGeometry(0.2,14);
+var material04 = new THREE.MeshBasicMaterial({
+    color:0xFF0000, side: THREE.DoubleSide
+})
+var mesh04 =new THREE.Mesh(geometry04,material04);
+scene.add(mesh04);
+mesh04.position.set(5,10,-17.4);
+
+
+
+
+
+//BASE
+var geometry03 = new THREE.BoxGeometry(10,6,8,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x223B22, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,2,5)
+
+
+//BASE SILLON
+var geometry03 = new THREE.BoxGeometry(7,5,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x223B22, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,7.5,5)
+
+//BRAZO R SILLON
+var geometry03 = new THREE.BoxGeometry(1,4,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x223B22, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(4,9.5,5)
+
+//BRAZO L SILLON
+var geometry03 = new THREE.BoxGeometry(1,4,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x223B22, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-4,9.5,5)
+
+
+//RESPALDO SILLON
+var geometry03 = new THREE.BoxGeometry(7,10,1,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x223B22, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,10,7)
+
+
+//CABEZA
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0,12.5,3)
+
+
+
+
+
+
+//PARED DELANTER EXTERIOR BAJA
+var geometry03 = new THREE.BoxGeometry(50,9,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,7,22)
+
+//PARED DELANTER EXTERIOR MEDIA 1
+var geometry03 = new THREE.BoxGeometry(35,9,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-7.5,15,22)
+
+//PARED DELANTER EXTERIOR MEDIA 2
+var geometry03 = new THREE.BoxGeometry(5,9,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(22.5,15,22)
+
+//PARED DELANTER EXTERIOR ALTA
+var geometry03 = new THREE.BoxGeometry(50,9.5,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,24.25,22)
+
+
+//VENTANA
+var geometry03 = new THREE.BoxGeometry(10,7.9,1,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xCCF8FF,
+    transparent: true,
+    opacity: 0.1,
+    side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(15.025,15.5,22.5)
+
+//PORTON
+var geometry03 = new THREE.BoxGeometry(40,12,2,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,5,92)
+
+
+
+
+//PUERTA
+var geometry03 = new THREE.BoxGeometry(8,14,0.25,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xD1C98A, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,10,24.5)
+
+//CHAPA
+var geometry03 = new THREE.BoxGeometry(1.5,2.5,0.25,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xFFD517, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(2.75,9,24.75)
+
+
+//MANIJA
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+//scene.add(mesh09);
+mesh09.position.set(2.75,9.5,25.25)
+mesh09.scale.set(1,1,0.5)
+
+
+//MARCO PUERTA R
+var geometry03 = new THREE.BoxGeometry(1,14,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xD1C98A, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(4.5,10,24.5)
+
+//MARCO PUERTA R
+var geometry03 = new THREE.BoxGeometry(1,14,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xBDB67D, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(4.5,10,24.5)
+
+//MARCO PUERTA L
+var geometry03 = new THREE.BoxGeometry(1,14,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xBDB67D, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-4.5,10,24.5)
+
+//MARCO PUERTA SUPERIOR
+var geometry03 = new THREE.BoxGeometry(11,1,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xBDB67D, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,17,24.5)
+
+
+//TECHO
+
+//Techo atras
+var geometry03 = new THREE.BoxGeometry(55,28,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,35,-22)
+mesh03.rotation.x +=0.7;
+
+
+//Techo adelante
+var geometry03 = new THREE.BoxGeometry(55,28,5,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,35,22)
+mesh03.rotation.x -=0.7;
+
+//techo centro
+var geometry03 = new THREE.BoxGeometry(55,4,31,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,46,0)
+
+
+//Chimenea base
+var geometry03 = new THREE.BoxGeometry(10,12,10,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-20,53,0)
+
+//Chimenea alto
+var geometry03 = new THREE.BoxGeometry(12,5,12,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xF2EEC9, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-20,60,0)
+////////////////////////////////////////////
+
+
+
+////////////////////ARBOL///////////////////
+//TRONCO
+var geometry12 = new THREE.CylinderGeometry(4,4,10,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(50,4,50)
+
+//HOJAS 1
+var geometry10 = new THREE.ConeGeometry(15,22,10,10);
+var material10 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh10 = new THREE.Mesh(geometry10,material10);
+scene.add(mesh10);
+mesh10.position.set(50,20,50);
+
+//HOJAS 2
+var geometry10 = new THREE.ConeGeometry(13,20,10,10);
+var material10 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh10 = new THREE.Mesh(geometry10,material10);
+scene.add(mesh10);
+mesh10.position.set(50,27,50);
+
+//HOJAS 3
+var geometry10 = new THREE.ConeGeometry(11,18,10,10);
+var material10 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh10 = new THREE.Mesh(geometry10,material10);
+scene.add(mesh10);
+mesh10.position.set(50,34,50);
+
+//BASE ESTRELLA
+var geometry10 = new THREE.ConeGeometry(2,3,7,7);
+var material10 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh10 = new THREE.Mesh(geometry10,material10);
+scene.add(mesh10);
+mesh10.position.set(50,41.75,50);
+
+//ESTRELLA
+var geometry16 = new THREE.TorusKnotGeometry(1,1,40,40,12,1);
+var material16 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh16 = new THREE.Mesh(geometry16,material16);
+scene.add(mesh16);
+mesh16.position.set(50,44,50)
+
+//ESFERA 1 1
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000,
+    transparent: true,
+    opacity: 1.5,
+     side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(50,12,63)
+
+//ESFERA 1 2
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(55,14,60)
+
+//ESFERA 1 3
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(60,13,57)
+
+//ESFERA 1 4
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(62.5,12,50)
+
+//ESFERA 1 5
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(59.5,14,44)
+
+//ESFERA 1 6
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(55,13,39)
+
+//ESFERA 1 7
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(48,12,37.5)
+
+//ESFERA 1 8
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(41,14,42.5)
+
+//ESFERA 1 9
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(38,13,48)
+
+
+//ESFERA 1 10
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(39,12,56)
+
+//ESFERA 1 11
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(44,13,60)
+
+//ESFERA 2 1
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(50,20,61)
+
+//ESFERA 2 2
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(55,22,58)
+
+//ESFERA 2 3
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(58.5,23,54)
+
+//ESFERA 2 4
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(59.5,22,49)
+
+//ESFERA 2 5
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(55.5,24,44)
+
+//ESFERA 2 6
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(54,21,41)
+
+//ESFERA 2 7
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(48,22,40.5)
+
+//ESFERA 2 8
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(42,23,44.5)
+
+//ESFERA 2 9
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(41,23,48)
+
+//ESFERA 2 10
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(41,22,54)
+
+//ESFERA 2 11
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(45,23,58)
+
+//ESFERA 3 1
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(50,30,58)
+
+//ESFERA 3 2
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(54,32,55)
+
+
+//ESFERA 3 4
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(56.5,32,49)
+
+
+//ESFERA 3 5
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(54.5,34,47)
+
+//ESFERA 3 6
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(50,33,44)
+
+//ESFERA 3 7
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(44.5,32,46.5)
+
+//ESFERA 3 8
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(44,33,50.5)
+
+//ESFERA 3 9
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x3AD8F0, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(46,33,55)
+
+
+///////////////////////////////////////////
+
+
+
+////////////////////SANTA///////////////////
+//CUERPO
+var geometry09 = new THREE.SphereGeometry(5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-20,52,-10)
+
+//CINTURON
+var geometry12 = new THREE.CylinderGeometry(5.5,5.5,2,16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-20,51.5,-10)
+mesh12.rotation.set(0.15,0,0)
+
+//C AMARILLO
+var geometry03 = new THREE.BoxGeometry(2.5,2,1,1,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-20,52.3,-15)
+mesh03.rotation.set(0.15,0,0)
+
+//CINTURON CUADRO
+var geometry01 = new THREE.PlaneGeometry (2,1.5,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(-20,52.4,-15.5)
+mesh01.rotation.set(0.15,0,0)
+
+//BRAZO R
+var geometry12 = new THREE.CylinderGeometry(2, 1, 5, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-23.5,54.5,-7.5)
+mesh12.rotation.set(-1.5,0,-1)
+
+//BRAZO CONTORNO R
+var geometry12 = new THREE.CylinderGeometry(1.2, 1, 1, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xF7F7F7, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-25.5,54.5,-6.25)
+mesh12.rotation.set(-1.5,0,-1)
+
+//Mano R
+var geometry09 = new THREE.SphereGeometry(1);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-26.25,54.5,-5.75)
+
+
+
+
+//BRAZO L
+var geometry12 = new THREE.CylinderGeometry(2, 1, 5, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-16.5,54.5,-7.5)
+mesh12.rotation.set(-1.5,0,1)
+
+//BRAZO CONTORNO L
+var geometry12 = new THREE.CylinderGeometry(1.2, 1, 1, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xF7F7F7, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-14.5,54.5,-6.25)
+mesh12.rotation.set(-1.5,0,1)
+
+//Mano R
+var geometry09 = new THREE.SphereGeometry(1);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-13.75,54.5,-5.75)
+
+
+
+//PIERNA R
+var geometry12 = new THREE.CylinderGeometry(2, 1, 5, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-23.5,49,-13)
+mesh12.rotation.set(1.5,0,-1)
+
+//PIERNA CONTORNO R
+var geometry12 = new THREE.CylinderGeometry(1.5, 1.4, 1, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xF7F7F7, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-25,49,-14)
+mesh12.rotation.set(1.5,0,-1)
+
+//PIE R
+var geometry09 = new THREE.SphereGeometry(1.4);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-25.5,49,-14.5)
+mesh09.scale.set(1,1.2,0.5)
+mesh09.rotation.set(0,1,0)
+
+
+
+
+//PIERNA L
+var geometry12 = new THREE.CylinderGeometry(2, 1, 5, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-17,49,-13)
+mesh12.rotation.set(1.5,0,1)
+
+//PIERNA CONTORNO L
+var geometry12 = new THREE.CylinderGeometry(1.5, 1.4, 1, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xF7F7F7, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-15.25,49,-14)
+mesh12.rotation.set(1.5,0,1)
+
+//PIE L
+var geometry09 = new THREE.SphereGeometry(1.4);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-14.5,49,-14.5)
+mesh09.scale.set(1,1.2,0.5)
+mesh09.rotation.set(0,-1,0)
+
+
+
+
+//CARA
+var geometry09 = new THREE.SphereGeometry(3);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-20,59.5,-10.5)
+
+//OJO R
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-21.5,60.75,-12.75)
+
+//CEJA R
+var geometry01 = new THREE.PlaneGeometry (1.25,0.5,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(-21.75,61.5,-12.5)
+mesh01.rotation.set(0,0.5,0.5)
+
+
+
+//OJO L
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-18.5,60.75,-12.75)
+
+//CEJA L
+var geometry01 = new THREE.PlaneGeometry (1.25,0.5,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(-18,61.5,-12.5)
+mesh01.rotation.set(0,-0.5,-0.5)
+
+
+//BARBA
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xEDEAE4, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-20,58,-13.5)
+mesh09.scale.set(1.5,1.2,0.3)
+mesh09.rotation.set(0.15,0,0)
+
+//BOCA
+var geometry04 = new THREE.CircleGeometry(0.25,14);
+var material04 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh04 =new THREE.Mesh(geometry04,material04);
+scene.add(mesh04);
+mesh04.position.set(-19.5,58.75,-14.1);
+
+//NARIZ
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFC4B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-20,60,-13.5)
+mesh09.scale.set(1.75,1.4,1.5)
+
+//BASE GORRO
+var geometry12 = new THREE.CylinderGeometry(3, 3, 1.1, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xF7F7F7, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-20,61.5,-9.5)
+mesh12.rotation.set(0.4,0,0)
+
+//GORRO 1
+var geometry12 = new THREE.CylinderGeometry(1.75, 2.75, 4, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-20,63.45,-9.05)
+mesh12.rotation.set(0.2,0,0)
+
+//GORRO 1.5
+var geometry09 = new THREE.SphereGeometry(1.25);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-20,64.9,-8.8)
+mesh09.scale.set(1.3,0.8,1.4)
+mesh09.rotation.set(0.2,0,0)
+
+
+//GORRO 2
+var geometry12 = new THREE.CylinderGeometry(0.25, 1.75, 3.5, 16);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-20,66,-10)
+mesh12.rotation.set(-0.7,0,0)
+mesh12.scale.set(1.125,1,0.8)
+
+//GORRO PUNTA
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xF7F7F7, side: THREE.DoubleSide
+})
+
+var mesh09 = new THREE.Mesh(geometry09,material09);
+//scene.add(mesh09);
+mesh09.position.set(-20,67.75,-11.75)
+
+
+///////////////////////////////////////////
+
+/////////////// MUÑECO NIEVE //////////////
+
+//CUERPO
+var geometry09 = new THREE.SphereGeometry(5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-60,3,60)
+
+//BASE 1
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-57,0,57)
+
+//BASE 2
+var geometry09 = new THREE.SphereGeometry(1.25);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-59,0,56)
+
+//BASE 3
+var geometry09 = new THREE.SphereGeometry(1.7);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-57,-0.25,62)
+mesh09.scale.set(1,1,1.25)
+
+//BASE 4
+var geometry09 = new THREE.SphereGeometry(0.75);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-58.5,-0.5,63.5)
+
+//BASE 5
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-63,0,62)
+
+
+
+//MANO R 1
+var geometry03 = new THREE.BoxGeometry(1,5,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-62,8.25,56)
+mesh03.rotation.set(-1,0,0.2)
+
+//MANO R 2
+var geometry03 = new THREE.BoxGeometry(1,3,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-62.5,8.75,53.2)
+mesh03.rotation.set(1,0,0)
+
+//MANO R 3
+var geometry03 = new THREE.BoxGeometry(1,3.25,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-62.5,9,51)
+mesh03.rotation.set(-1,0,-0.01)
+
+
+//MANO L 1
+var geometry03 = new THREE.BoxGeometry(1,4,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-60,6.5,65.75)
+mesh03.rotation.set(1.25,0,0)
+
+//MANO L 2
+var geometry03 = new THREE.BoxGeometry(1,5,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-60,8.8,69.2)
+mesh03.rotation.set(0.75,0,0)
+
+//MANO L 3
+var geometry03 = new THREE.BoxGeometry(1,2.5,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-60,11.025,71.88)
+mesh03.rotation.set(1.15,0,0)
+
+//MANO L 4
+var geometry03 = new THREE.BoxGeometry(1,2.5,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-60,10.75,68.7)
+mesh03.rotation.set(-0.75,0,0)
+
+//MANO L 5
+var geometry03 = new THREE.BoxGeometry(1,1.5,1,2,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x804337, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-60,10,72)
+mesh03.rotation.set(2.5,0,0)
+
+
+
+
+//CABEZA
+var geometry09 = new THREE.SphereGeometry(3.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xE8FFFF, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-60.5,10.25,61)
+
+//OJO R
+var geometry20 = new THREE.IcosahedronGeometry(0.5,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-58.25,12,59)
+
+//OJO L
+var geometry20 = new THREE.IcosahedronGeometry(0.6,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-57.4,11.75,62)
+
+
+//NARIZ
+var geometry10 = new THREE.ConeGeometry(0.75,2.75,9,1);
+var material10 = new THREE.MeshLambertMaterial({
+    color:0xFF801F, side: THREE.DoubleSide
+})
+var mesh10 = new THREE.Mesh(geometry10,material10);
+//scene.add(mesh10);
+mesh10.position.set(-56.5,11.5,60)
+mesh10.rotation.set(0,0.25,-1.2)
+
+//BOCA 1
+var geometry20 = new THREE.IcosahedronGeometry(0.3,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-57.7,10.5,63)
+
+//BOCA 2
+var geometry20 = new THREE.IcosahedronGeometry(0.31,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-57.3,9.75,62.25)
+
+//BOCA 3
+var geometry20 = new THREE.IcosahedronGeometry(0.285,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-57.2,9.5,61)
+
+//BOCA 4
+var geometry20 = new THREE.IcosahedronGeometry(0.285,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-57.4,9.45,59.75)
+
+//BOCA 5
+var geometry20 = new THREE.IcosahedronGeometry(0.285,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-58,9.75,58.75)
+
+//BOCA 6
+var geometry20 = new THREE.IcosahedronGeometry(0.2,0);
+var material20 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material20);
+scene.add(mesh20);
+mesh20.position.set(-58.75,10.25,58)
+
+
+///////////////////////////////////////////
+
+
+//////// NIÑO 1 (MUÑECO DE NIEVE) ////////
+
+
+//CUERPO
+var geometry12 = new THREE.CylinderGeometry(1.5,2,3.5,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x39278A, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-60,3,40.5)
+
+//BUFANDA
+var geometry12 = new THREE.CylinderGeometry(1,1.5,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-60,5,40.5)
+
+//CARA
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-60,7,40.5)
+
+//OJO R
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-59,7,42.1)
+
+//OJO 1
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-61,7,42.1)
+
+//NARIZ
+var geometry09 = new THREE.SphereGeometry(0.2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFC4B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-60,6.6,42.5)
+mesh09.scale.set(1.75,1.4,1.5)
+
+
+//BOCA
+var geometry04 = new THREE.CircleGeometry(0.25,14);
+var material04 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh04 =new THREE.Mesh(geometry04,material04);
+scene.add(mesh04);
+mesh04.position.set(-60,6,42.3);
+mesh04.scale.set(1.25,1,1);
+mesh04.rotation.set(0.4,0,0);
+
+
+
+//BASE GORRO
+var geometry12 = new THREE.CylinderGeometry(2.5,2.5,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-60,7.75,40.25)
+mesh12.rotation.set(-0.3,0,0)
+
+//GORRO
+var geometry09 = new THREE.SphereGeometry(2.2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-60,8.5,40)
+mesh09.scale.set(1,0.75,1)
+mesh09.rotation.set(-0.3,0,0)
+
+
+
+
+
+//BRAZO R
+var geometry12 = new THREE.CylinderGeometry(0.5,0.75,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x39278A, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-58.1,3.5,40.5)
+mesh12.rotation.set(0,0,0.8)
+
+//MANO R
+var geometry09 = new THREE.SphereGeometry(0.6);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-57.3,2.75,40.5)
+
+
+//BRAZO L
+var geometry12 = new THREE.CylinderGeometry(0.5,0.75,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x39278A, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-61.9,3.5,40.5)
+mesh12.rotation.set(0,0,-0.8)
+
+//MANO L
+var geometry09 = new THREE.SphereGeometry(0.6);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-62.7,2.75,40.5)
+
+
+
+//PIERNA R
+var geometry12 = new THREE.CylinderGeometry(0.75,0.75,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x878276, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-59,1,40.5)
+
+//BOTA R 
+var geometry12 = new THREE.CylinderGeometry(0.85,0.85,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-59,0,40.5)
+
+
+//PIERNA L
+var geometry12 = new THREE.CylinderGeometry(0.75,0.75,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x878276, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-61,1,40.5)
+
+//BOTA L
+var geometry12 = new THREE.CylinderGeometry(0.85,0.85,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-61,0,40.5)
+
+//////////////////////////////////////////
+
+
+/*
+//////// NIÑO 2 (MIRANDO A SANTA) ////////
+
+
+//CUERPO
+var geometry12 = new THREE.CylinderGeometry(1.5,2,3.5,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xB03392, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-70,3,0)
+
+//BUFANDA
+var geometry12 = new THREE.CylinderGeometry(1,1.5,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-70,5,0)
+
+//CARA
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-70,7,0)
+
+
+
+//BASE GORRO
+var geometry12 = new THREE.CylinderGeometry(2.5,2.5,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-70.5,7.5,0.275)
+mesh12.rotation.set(0.5,0,0.75)
+
+//GORRO
+var geometry09 = new THREE.SphereGeometry(2.2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-71.25,8,0.5)
+mesh09.scale.set(1,0.75,1)
+mesh09.rotation.set(0.5,0,0.75)
+
+//POMPON
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-72.7,9.2,1.5)
+
+//BRAZO R
+var geometry12 = new THREE.CylinderGeometry(0.5,0.75,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xB03392, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-71,3.5,-1.5)
+mesh12.rotation.set(0.8,0,-0.2)
+
+//MANO R
+var geometry09 = new THREE.SphereGeometry(0.6);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-71.2,2.75,-2.25)
+
+//BRAZO L
+var geometry12 = new THREE.CylinderGeometry(0.5,0.75,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xB03392, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-68.5,5,0.5)
+mesh12.rotation.set(-0.1,0,2.25)
+
+//MANO L
+var geometry09 = new THREE.SphereGeometry(0.6);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x8A1A2F, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-67.5,5.75,0.4)
+
+//PIERNA R
+var geometry12 = new THREE.CylinderGeometry(0.75,0.75,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x878276, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-70.5,1,-0.75)
+
+//BOTA R 
+var geometry12 = new THREE.CylinderGeometry(0.85,0.85,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-70.5,0,-0.75)
+
+
+//PIERNA L
+var geometry12 = new THREE.CylinderGeometry(0.75,0.75,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x878276, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-69.5,1,0.75)
+
+//BOTA L
+var geometry12 = new THREE.CylinderGeometry(0.85,0.85,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-69.5,0,0.75)
+
+//OJO R
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-68.25,7.95,0.5)
+
+//OJO L
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-69.1,8.1,-1.5)
+
+//BOCA
+var geometry04 = new THREE.CircleGeometry(0.25,14);
+var material04 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh04 =new THREE.Mesh(geometry04,material04);
+scene.add(mesh04);
+mesh04.position.set(-68,7,-0.75);
+mesh04.scale.set(1.25,1,1);
+mesh04.rotation.set(0,1.77,2);
+
+
+
+
+//////////////////////////////////////////
+
+*/
+
+/////////// NIÑO 3 (ANGELITO) ///////////
+
+
+
+//ANGEL/////////////
+//CABEZA
+var geometry02 = new THREE.CircleGeometry(3.5,16);
+var material02 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+})
+var mesh02 =new THREE.Mesh(geometry02,material02);
+scene.add(mesh02);
+mesh02.position.set(59,-0.3,0);
+mesh02.rotation.x += 1.57;
+
+//CUERPO R
+var geometry01 = new THREE.BoxGeometry (4.25,0.5,6);
+var material01 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(66,-0.5,-1.15);
+mesh01.rotation.y += 1.88;
+
+//CUERPO L
+var geometry01 = new THREE.BoxGeometry (4.25,0.5,6);
+var material01 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(66,-0.5,1.15);
+mesh01.rotation.y += 1.26;
+
+
+//ALA R ARRIBA
+var geometry01 = new THREE.BoxGeometry (2,0.5,4);
+var material01 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(61.5,-0.5,-3.5);
+mesh01.rotation.y += 3.775;
+
+//ALA R ABAJO
+var geometry01 = new THREE.BoxGeometry (2,0.5,4);
+var material01 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(62.25,-0.5,-3.75);
+mesh01.rotation.y += 3.2;
+
+
+
+
+//ALA L ARRIBA
+var geometry01 = new THREE.BoxGeometry (2,0.5,4);
+var material01 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(61.5,-0.5,3.5);
+mesh01.rotation.y -= 3.775;
+
+//ALA L ABAJO
+var geometry01 = new THREE.BoxGeometry (2,0.5,4);
+var material01 = new THREE.MeshLambertMaterial({
+    color:0x97B8DB, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(62.25,-0.5,3.75);
+mesh01.rotation.y -= 3.2;
+
+////////////////////
+
+
+
+//NIÑO//////////////
+//CABEZA
+var geometry09 = new THREE.SphereGeometry(2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(60,0.5,0)
+
+//BASE GORRO
+var geometry12 = new THREE.CylinderGeometry(2.5,2.5,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x225A78, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+//scene.add(mesh12);
+mesh12.position.set(59,0.5,0)
+mesh12.rotation.z += 1.67;
+
+//GORRO
+var geometry09 = new THREE.SphereGeometry(2.2);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x225A78, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+//scene.add(mesh09);
+mesh09.position.set(58.5,0,0)
+mesh09.scale.set(1,0.75,1)
+mesh09.rotation.z += 1.57;
+
+//CEJA R R
+var geometry01 = new THREE.PlaneGeometry (0.75,0.25,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(60,2.5,-1)
+mesh01.rotation.z += 2.355;
+mesh01.rotation.x += 1.57;
+
+//CEJA R L
+var geometry01 = new THREE.PlaneGeometry (0.75,0.25,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(60,2.5,-0.65)
+mesh01.rotation.z -= 2.355;
+mesh01.rotation.x += 1.57;
+
+
+
+
+
+//CEJA L R
+var geometry01 = new THREE.PlaneGeometry (0.75,0.25,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(60,2.5,0.65)
+mesh01.rotation.z += 2.355;
+mesh01.rotation.x += 1.57;
+
+//CEJA L L
+var geometry01 = new THREE.PlaneGeometry (0.75,0.25,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(60,2.5,1)
+mesh01.rotation.z -= 2.355;
+mesh01.rotation.x += 1.57;
+
+
+
+
+
+//CUERPO
+var geometry12 = new THREE.CylinderGeometry(1.5,2,3.5,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x144523, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(64,0.5,0)
+mesh12.rotation.z += 1.57;
+
+//BUFANDA
+var geometry12 = new THREE.CylinderGeometry(1,1.5,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x225A78, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(62,0.5,0)
+mesh12.rotation.z += 1.57;
+
+//PIERNA R
+var geometry12 = new THREE.CylinderGeometry(0.75,0.75,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x878276, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(66,0.25,-1)
+mesh12.rotation.y += 0.2;
+mesh12.rotation.z += 1.57;
+
+
+//BOTA R 
+var geometry12 = new THREE.CylinderGeometry(0.85,0.85,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(67,0.25,-1.2)
+mesh12.rotation.y += 0.2;
+mesh12.rotation.z += 1.57;
+
+//PIERNA L
+var geometry12 = new THREE.CylinderGeometry(0.75,0.75,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x878276, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(66,0.25,1)
+mesh12.rotation.y -= 0.2;
+mesh12.rotation.z += 1.57;
+
+//BOTA L
+var geometry12 = new THREE.CylinderGeometry(0.85,0.85,1,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(67,0.25,1.2)
+mesh12.rotation.y -= 0.2;
+mesh12.rotation.z += 1.57;
+
+//BRAZO R
+var geometry12 = new THREE.CylinderGeometry(0.5,0.75,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x144523, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(62.35,0,-2.25)
+mesh12.rotation.set(1.57,0,-0.5)
+
+//MANO R
+var geometry09 = new THREE.SphereGeometry(0.6);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x225A78, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(61.75,0,-3.25)
+
+//BRAZO L
+var geometry12 = new THREE.CylinderGeometry(0.5,0.75,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x144523, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(62.35,0,2.25)
+mesh12.rotation.set(-1.57,0,-0.5)
+
+//MANO L
+var geometry09 = new THREE.SphereGeometry(0.6);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x225A78, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(61.75,0,3.25)
+//////////////////////////////////////////
+
+
+/*
+/////////////// DUENDE //////////////////
+
+//CUERPO
+var geometry12 = new THREE.CylinderGeometry(0.5,1.5,2,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xA7C248, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0,1.5,-42.5)
+
+//PIERNA R
+var geometry12 = new THREE.CylinderGeometry(0.35,0.25,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(-0.5,0.15,-42.5)
+
+//PIERNA L
+var geometry12 = new THREE.CylinderGeometry(0.35,0.25,0.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0.5,0.15,-42.5)
+
+
+//BUFANDA
+var geometry12 = new THREE.CylinderGeometry(0.65,0.75,0.5,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0,2.5,-42.5)
+
+//CABEZA
+var geometry09 = new THREE.SphereGeometry(1.25);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFFD6B8, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0,3.8,-42.5)
+
+//OJO R
+var geometry09 = new THREE.SphereGeometry(0.25);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-0.75,3.75,-42.6)
+
+//OJO L
+var geometry09 = new THREE.SphereGeometry(0.25);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x000000, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0.75,3.75,-42.6)
+
+//NARIZ
+var geometry09 = new THREE.SphereGeometry(0.15);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xF09EBB, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0,3.5,-43.6)
+mesh09.scale.set(1.75,1.4,1.5)
+
+//OREJA R
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xF09EBB, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-1.5,3.75,-42.5)
+mesh09.scale.set(1,2,1)
+mesh09.rotation.z = 0.785;
+
+//OREJA L
+var geometry09 = new THREE.SphereGeometry(0.35);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xF09EBB, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(1.5,3.75,-42.5)
+mesh09.scale.set(1,2,1)
+mesh09.rotation.z = 2.355;
+
+
+//BASE GORRO
+var geometry12 = new THREE.CylinderGeometry(1.4,1.55,0.5,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xFA0000, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0,4.65,-42.5)
+
+//GORRO
+var geometry12 = new THREE.CylinderGeometry(0.1,1,1.75,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0xA7C248, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0,5.75,-42.5)
+
+//POMPON
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFAC83E, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0,7,-42.5)
+
+/////////////////////////////////////////
+*/
+
+////////////////////BORDES///////////////////
+//ARBUSTO L
+var geometry03 = new THREE.BoxGeometry(8,15,164,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-90,7,13)
+
+//ARBUSTO R
+var geometry03 = new THREE.BoxGeometry(8,15,164,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(90,7,13)
+
+//ARBUSTO ATRAS
+var geometry03 = new THREE.BoxGeometry(180,15,8,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,7,-65)
+
+//ARBUSTO ADELANTE 1L
+var geometry03 = new THREE.BoxGeometry(70,15,8,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(-55,7,91);
+
+
+//ARBUSTO ADELANTE 2R
+var geometry03 = new THREE.BoxGeometry(70,15,8,4,12,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x64BA4E, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(55,7,91);
+
+///////////////////////////////////////////
+
+
+//ELEMENTOS IMPORTADOS
+
+const manija=ESC01({x:0,y:0,z:0});
+scene.add(manija);
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+         ///manija
+        manija.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        manija.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        manija.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(5.5, 5.5, 5.5);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:20, y:15, z:35}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(manija);
+
+
+
+const nariz=ESC02({x:0,y:0,z:0});
+scene.add(nariz);
+
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///nariz
+        nariz.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        nariz.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        nariz.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(5.0, 5.0, 5.0);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:-35, y:10, z:52.5}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(nariz);
+
+
+
+
+
+
+
+const nino2=ESC03({x:0,y:0,z:0});
+scene.add(nino2);
+nino2.scale.set(1,1,1);
+
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///nino2
+        nino2.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        nino2.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        nino2.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.0, 1.0, 1.0);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:-70, y:10, z:10}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(nino2);
+
+
+const duende=ESC04({x:0,y:0,z:0});
+scene.add(duende);
+duende.scale.set(1,1,1);
+
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///duende
+        duende.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        duende.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        duende.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.0, 1.0, 1.0);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:0, y:5, z:-60}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(duende);
+
+
+
+const nino3=ESC05({x:0,y:0,z:0});
+scene.add(nino3);
+nino3.scale.set(1,1,1);
+
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///nino3
+        nino3.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        nino3.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        nino3.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(5.0, 5.0, 5.0);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:70, y:20, z:-10}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(nino3);
+
+
+
+
+
+const estrella=ESC06({x:0,y:0,z:0});
+scene.add(estrella);
+estrella.scale.set(1,1,1);
+
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///estrella
+        estrella.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        estrella.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        estrella.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(5.0, 5.0, 5.0);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:0, y:30, z:70}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(estrella);
+
+
+const santa=ESC07({x:0,y:0,z:0});
+scene.add(santa);
+
+
+  // inician las interacciones ################################################################################################################
+        //Se añade el "evento" mouse arriba, mouse se retira, click
+
+        ///santa
+        santa.addEventListener('mouseover', (event) => {  //Evento para cuando colocamos el cursor sobre la figura
+          document.body.style.cursor = 'pointer';
+          event.target.scale.set(1.25,1.25,1.25);
+        });
+        santa.addEventListener('mouseout', (event) => {  //evento para cuando quitas el cursor de la figura, si no se agrega se le quedara el color que se puso en el mouseover
+           document.body.style.cursor = 'default';
+           event.target.scale.set(1, 1, 1);
+        });
+
+        santa.addEventListener('click', (event) => { //evento para cuando se suelta el clic
+          var coords = { x: camera.position.x, y: camera.position.y, z: camera.position.z };// se crea un objeto para "contener" las coordenadas
+          event.target.scale.set(1.0, 1.0, 1.0);
+          new TWEEN.Tween(coords) //Se declara el TWEEN, que permite que los movimientos sean fluidos y no de golpe 
+          .to({x:-30, y:65, z:-60}) //se indican los cambios que se presentaran y en que variables, INDICA LA POSICIÓN FINAL DE MOVIMIENTO
+          .onUpdate(() => camera.position.set(coords.x,coords.y,coords.z )  //Se actualizan las vartiables en el objetivo del movimiento SE ACTUALIZAN LAS VARIABLES EN LA CAMARA
+          )
+          .start();//El movimiento inicia
+        });
+
+        ////////// fin de la interacción del regalo
+
+interactionManager.add(santa);
+
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+
+    TWEEN.update()  //se agrega la transición del tween a functionrender para que genere la animación el movimiento suave
+
+    interactionManager.update();////// sedebe actualizar el interaction manager en las animaciones
+
+    //🪄🪄 Animación - 
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    //controls.update();
+
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>

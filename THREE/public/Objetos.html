@@ -1,0 +1,278 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Práctica 01</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" 
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    console.log(OrbitControls);
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x60EBA8);
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+    //Settings de la cámara
+    camera.position.set(0, 4, 10);
+
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    var gridHelper = new THREE.GridHelper(50,50);
+    scene.add (gridHelper);
+
+    var helper = new THREE.PolarGridHelper( 10, 16, 10, 64 );
+    //scene.add (helper);
+
+    var axesHelper = new THREE.AxesHelper(500);
+    scene.add (axesHelper);
+
+// Espacio para colocar los objetos
+
+//OBJETOS 2D✏️✏️✏️✏️
+
+var geometry01 = new THREE.PlaneGeometry (8,8,8,8);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0x1800FF, side: THREE.DoubleSide
+})
+
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.position.set(0,4,0)
+
+
+var geometry02 = new THREE.PlaneGeometry (10,10,8,8);
+var material02 = new THREE.MeshBasicMaterial({
+    color:0x1400FF, side: THREE.DoubleSide, wireframe: true
+})
+
+var mesh02 =new THREE.Mesh(geometry02,material02);
+scene.add(mesh02);
+mesh02.position.set(0,4,0);
+
+var mesh03 =new THREE.Mesh(geometry02,material02);
+scene.add(mesh03);
+mesh03.position.set(0,4,0);
+
+//CIRCULOSSS
+
+var geometry04 = new THREE.CircleGeometry(4,14);
+var material04 = new THREE.MeshBasicMaterial({
+    color:0xFF0000, side: THREE.DoubleSide
+})
+
+var mesh04 =new THREE.Mesh(geometry04,material04);
+scene.add(mesh04);
+mesh04.position.set(15,4,0);
+
+var geometry05 = new THREE.CircleGeometry(5,20);
+var material05 = new THREE.MeshBasicMaterial({
+    color:0x6EA3B8, side: THREE.DoubleSide, wireframe: true
+})
+
+var mesh05 =new THREE.Mesh(geometry05,material05);
+scene.add(mesh05);
+mesh05.position.set(15,4,0);
+
+
+var mesh06 =new THREE.Mesh(geometry05,material05);
+scene.add(mesh06);
+mesh06.position.set(15,4,0);
+
+
+//RING
+var geometry06 = new THREE.RingGeometry(4,8,18);
+var material06 = new THREE.MeshBasicMaterial({
+    color:0x6EA3B8, side: THREE.DoubleSide
+})
+
+var mesh07 =new THREE.Mesh(geometry06,material06);
+scene.add(mesh07);
+mesh07.position.set(-15,4,0);
+
+//BOX
+var geometry07 = new THREE.BoxGeometry(8,8,8,4,12,20);
+var material07 = new THREE.MeshNormalMaterial({
+    color:0x11ff00, side: THREE.DoubleSide
+})
+
+var mesh08 = new THREE.Mesh(geometry07,material07);
+scene.add(mesh08);
+mesh08.position.set(0,4,-15)
+
+//ESFERA
+var geometry09 = new THREE.SphereGeometry(5,2);
+var material09 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(-15,4,-10)
+
+//CONO
+var geometry10 = new THREE.ConeGeometry(6,12,10,1);
+var material10 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh10 = new THREE.Mesh(geometry10,material10);
+scene.add(mesh10);
+mesh10.position.set(15,4,-10)
+
+
+//CONO CON Abertura
+var geometry11 = new THREE.ConeGeometry(6,12,10,10,false,10.5,4.4);
+var material11 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide})
+
+var mesh11 = new THREE.Mesh(geometry11,material11);
+scene.add(mesh11);
+mesh11.position.set(15,4,-30)
+
+//Cilindro
+var geometry12 = new THREE.CylinderGeometry(5,5,20,20);
+var material12 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0,17,-10)
+
+
+//Cilindro abierto
+var geometry13 = new THREE.CylinderGeometry(6,6,12,20,10,false,3.5,4.4);
+var material13 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh13 = new THREE.Mesh(geometry13,material13);
+scene.add(mesh13);
+mesh13.position.set(20,17,-10)
+
+
+//Torus
+var geometry14 = new THREE.TorusGeometry(8,4,5,10);
+var material14 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh14 = new THREE.Mesh(geometry14,material14);
+scene.add(mesh14);
+mesh14.position.set(-20,17,-10)
+
+
+//TORUS DEFORMADO
+var geometry15 = new THREE.TorusGeometry(8,4,5,10,3.4);
+var material15 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh15 = new THREE.Mesh(geometry15,material15);
+scene.add(mesh15);
+mesh15.position.set(-50,17,-10)
+
+//TORUS KNOT
+var geometry16 = new THREE.TorusKnotGeometry(1.8,0.8,40,40,12,6);
+var material16 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide
+})
+var mesh16 = new THREE.Mesh(geometry16,material16);
+scene.add(mesh16);
+mesh16.position.set(30,17,-10)
+
+
+//HEDROS TETRAEDRON
+var geometry17 = new THREE.TetrahedronGeometry(12,0);
+var material17 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide})
+var mesh16 = new THREE.Mesh(geometry17,material16);
+scene.add(mesh16);
+mesh16.position.set(30,17,10)
+
+//DODECA
+var geometry18 = new THREE.DodecahedronGeometry(12,0);
+var material18 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide})
+var mesh18 = new THREE.Mesh(geometry18,material16);
+scene.add(mesh18);
+mesh18.position.set(-30,17,10)
+
+
+//OCTA
+var geometry19 = new THREE.OctahedronGeometry(8,0);
+var material18 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide})
+var mesh19 = new THREE.Mesh(geometry19,material16);
+scene.add(mesh19);
+mesh19.position.set(30,0,0)
+
+//ICOSAHEDRON
+var geometry20 = new THREE.IcosahedronGeometry(1,0);
+var material18 = new THREE.MeshNormalMaterial({
+    color:0xB06113, side: THREE.DoubleSide})
+
+var mesh20 = new THREE.Mesh(geometry20,material16);
+scene.add(mesh20);
+mesh20.position.set(0,30,0)
+
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+
+    //🪄🪄 Animación - 
+
+    mesh02.rotation.z += 0.01;
+    mesh03.rotation.z -= 0.01;
+
+    mesh05.rotation.x -= 0.05;
+    mesh06.rotation.y -= 0.05;
+
+    mesh08.rotation.x += 0.05;
+    mesh08.rotation.z += 0.05;
+
+    mesh11.rotation.y += 0.05;
+   
+
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <title>Práctica 01</title>
+</head>
+<body>
+    
+<canvas id="myCanvas">
+    <!--El elemento HTML canvas se puede utilizar para dibujar gráficos a través de 
+        secuencias de comandos (por lo general JavaScript ).-->
+</canvas>
+
+<!-- Aquí va todo el código de three.js -->
+<!-- script type="importmap" importa las librerías necesarias para three.js-->
+
+<script src="./font/codex_Regular.js"></script>
+
+<script type="importmap"> 
+    {
+        "imports":{
+            "three": "./js/three.module.js",
+            "three/OrbitControls": "./js/OrbitControls.js" 
+        }
+}
+</script>
+<script type="module"> 
+//🗃️🗃️ Mandar llamar a la librería
+    import * as THREE from 'three'; 
+    import {OrbitControls} from 'three/OrbitControls';
+    import{RoundedBoxGeometry} from "./js/RoundedBoxGeometry.js";
+    console.log(OrbitControls);
+
+    import {TextGeometry} from "./js/TextGeometry.js";
+    import {FontLoader} from "./js/FontLoader.js";
+
+    //ELEMENTOS IMPORTADOS
+
+//🕹️🕹️ Renderer - Realiza una conexión entre el código y el canvas
+    var renderer = new THREE.WebGLRenderer({
+    canvas: document.getElementById('myCanvas'), antialias: true,
+    });
+    renderer.setPixelRatio(window.decivePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x70707C);
+
+
+// 🎬 Creando nueva escena - Es el espacio donde se colocan los objetos
+    var scene = new THREE.Scene();
+
+//🎥🎥 Agregar una cámara de perspectiva
+    var camera = new THREE.PerspectiveCamera(70,window.innerWidth / window.innerHeight,0.1,2000
+      );
+    scene.add(camera);
+
+
+    //Evento para redimensionar el canvas
+    //Sizes: Objeto donde se toman los tamños interiores 'inner' de la ventana.
+    const size = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+    };
+
+    //Tomando el 'canvas' mediante el id 'myCanvas' del HTML para cambiar sus dimensiones 
+    const canvas = document.getElementById('myCanvas');
+
+    //Evento que se ejecutará al redimensionar 'resive' nuestra ventana
+    window.addEventListener('resize', () =>{
+
+        //Actualizando los valores del objeto 'sizes' con las medidas internas de la ventana
+        sizes.width = window.innerWidth;
+        sizes.height = window.innerHeight; 
+
+        // Actualización de los valores en la cámara como la relación-aspecto y la
+        //matriz de proyección.
+        camera.aspect = sizes.width / sizes.height;
+        camera.updateProjectionMatrix();
+
+        // Aplicando al render el nuevo tamaño del 'viewport'
+        render.setSize(size.width, sizes.height);
+    })
+
+ var gridHelper = new THREE.GridHelper(200,200);
+    scene.add (gridHelper);
+
+    var axesHelper = new THREE.AxesHelper(200);
+    scene.add (axesHelper);
+
+    var polarHelper = new THREE.PolarGridHelper(10,16,10,64);
+    
+
+    //Settings de la cámara
+    camera.position.set(-30, 20, 40);
+
+    // Añadiendo los OrbitControls
+    var controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+
+    //ELEMENTOS DE LUZ
+
+      var light3 = new THREE.HemisphereLight(0xffffff,0xffffff,0.75);
+    light3.position.set(0,50,50);
+    scene.add(light3);
+
+
+// Espacio para colocar los objetos
+    
+//Base-piso
+
+var geometry01 = new THREE.BoxGeometry (200,0.5,200);
+var material01 = new THREE.MeshBasicMaterial({
+    color:0xde90d1, side: THREE.DoubleSide
+});
+var mesh01 = new THREE.Mesh(geometry01,material01);
+scene.add(mesh01);
+mesh01.castShadow = true;
+
+//Vela
+//BaseMetal
+var geometry02 = new THREE.CylinderGeometry(2,2,1.5,20);
+var material02 = new THREE.MeshLambertMaterial({
+    color:0xB8B8B8, side: THREE.DoubleSide
+})
+var mesh02 = new THREE.Mesh(geometry02,material02);
+scene.add(mesh02);
+mesh02.position.set(0,1,0)
+
+//CuerpoVela
+var geometry03 = new THREE.CylinderGeometry(1,1,4,20);
+var material03 = new THREE.MeshLambertMaterial({
+    color:0x536B49, side: THREE.DoubleSide
+})
+var mesh03 = new THREE.Mesh(geometry03,material03);
+scene.add(mesh03);
+mesh03.position.set(0,3.5,0)
+
+//CeraBase
+//1
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x536B49, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(1,1.75,0.25)
+
+//2
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x536B49, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0.5,1.95,0.8)
+
+//3
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0x536B49, side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0,1.5,0.8)
+
+
+//Pabilo
+var geometry12 = new THREE.CylinderGeometry(0.1,0.1,1.5,20);
+var material12 = new THREE.MeshLambertMaterial({
+    color:0x1A1A1A, side: THREE.DoubleSide
+})
+var mesh12 = new THREE.Mesh(geometry12,material12);
+scene.add(mesh12);
+mesh12.position.set(0,6,0)
+
+
+//Fuego
+var geometry09 = new THREE.SphereGeometry(0.5);
+var material09 = new THREE.MeshLambertMaterial({
+    color:0xFF6C00, 
+    transparent:true,
+    opacity:0.5,
+    side: THREE.DoubleSide
+})
+var mesh09 = new THREE.Mesh(geometry09,material09);
+scene.add(mesh09);
+mesh09.position.set(0,7,0);
+mesh09.scale.set(1,2,1)
+
+
+
+
+
+//🎰🎰Rendering y animación
+    requestAnimationFrame(render);
+    function render() {
+
+    //🪄🪄 Animación - 
+
+    //🎮🎮Actualización del OrbitControls para generar la suavidad de movimiento
+    controls.update();
+
+    //Llamado para renderizar y volver a llamar a la misma función (render)
+    renderer.render(scene, camera);
+    requestAnimationFrame(render);
+    }
+</script>
+</body>
+</html>
